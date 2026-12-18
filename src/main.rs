@@ -4,6 +4,7 @@
 //!   footpedal --read            本体の設定を表示
 //!   footpedal --dump            本体の設定をプロファイル JSON で出力
 //!   footpedal --write FILE      プロファイル JSON を本体に書き込む (読み戻して確認)
+//!   footpedal --version         バージョンを表示
 
 mod app;
 #[cfg(test)]
@@ -24,6 +25,7 @@ const USAGE: &str = "\
   footpedal --read          本体の設定を表示
   footpedal --dump          本体の設定をプロファイル JSON で出力
   footpedal --write FILE    プロファイル JSON を本体に書き込む (読み戻して確認)
+  footpedal --version       バージョンを表示
   footpedal --help          このヘルプ";
 
 fn main() {
@@ -36,6 +38,10 @@ fn main() {
             Some(path) => cli_write(path),
             None => Err(anyhow::anyhow!("--write にはファイルを指定してください\n\n{USAGE}")),
         },
+        Some("--version" | "-V") => {
+            println!("footpedal {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
         Some("--help" | "-h") => {
             println!("{USAGE}");
             Ok(())

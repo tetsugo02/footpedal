@@ -2,6 +2,11 @@
 name = "footpedal"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.85"
+description = "Configure SANWA 400-MA179 / PCsensor FootSwitch (3553:b001) foot pedals"
+license = "MIT"
+repository = "https://github.com/tetsugo02/footpedal"
+readme = "README.md"
 
 [dependencies]
 anyhow = "1.0.105"

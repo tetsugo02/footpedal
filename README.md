@@ -1,5 +1,7 @@
 # footpedal
 
+[English](README.en.md) | 日本語
+
 SANWA 400-MA179 フットペダル (中身は PCsensor FootSwitch, USB `3553:b001`) の割り当てを設定するツールです。
 macOS と Linux で動きます。設定はペダル本体のメモリに書き込まれるので、書き込んだあとはこのツールが無くても、
 別のパソコンに挿しても同じ割り当てで動きます。
@@ -17,42 +19,79 @@ macOS と Linux で動きます。設定はペダル本体のメモリに書き�
 - 設定を JSON (プロファイル) で保存・読み込み
 - 入力テスト: ペダルを踏むと届いたキーを表示し、割り当てと一致したペダルが光る
 
-## ビルドと起動
+## インストール
+
+ターミナルで次を実行します。`~/.local/bin/footpedal` に入ります。
 
 ```sh
-cargo run --release            # GUI
+curl -fsSL https://github.com/tetsugo02/footpedal/releases/latest/download/install.sh | sh
 ```
 
-Rust 2024 edition (rustc 1.85 以降) が必要です。
-日本語フォントは同梱せず、システムのもの (macOS はヒラギノ、Linux は fontconfig で探した CJK フォント) を使います。
+| 対応環境 | |
+| --- | --- |
+| macOS 11 以降 | Apple Silicon / Intel |
+| Linux (glibc 2.35 以降。Ubuntu 22.04、Debian 12、Fedora 36 など) | x86_64 / aarch64 |
 
-### コマンドライン
+`~/.local/bin` が PATH に無いと案内が出るので、表示された 1 行をシェルの設定 (`~/.zshrc` など) に足してください。
 
-```sh
-footpedal --read          # 本体の設定を表示
-footpedal --dump          # 本体の設定をプロファイル JSON で出力
-footpedal --write FILE    # プロファイル JSON を本体に書き込む (読み戻して確認)
-```
+### 初回だけ必要な設定
 
-`--dump > my.json` で取り出し、編集して `--write my.json` で戻せます。
+**macOS**: ペダルはキーボードとして認識されるため、初回の読み書きで
+「システム設定 > プライバシーとセキュリティ > 入力監視」の許可を求められます。
+使っているターミナル (Terminal.app, iTerm2 など) を許可し、ターミナルを開き直してください。
 
-## 権限
-
-### macOS
-
-ペダルはキーボードとして認識されるため、初回は「システム設定 > プライバシーとセキュリティ > 入力監視」で
-このアプリ (ターミナルから起動した場合はターミナル) を許可してください。
-
-### Linux
-
-一般ユーザーで使うには udev ルールを入れます。
+**Linux**: sudo なしで使うには udev ルールを入れます。インストーラーが表示するコマンドを実行してください。
 
 ```sh
-sudo cp packaging/linux/70-footpedal.rules /etc/udev/rules.d/
+sudo cp ~/.local/share/footpedal/70-footpedal.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 入れたあとペダルを挿し直してください。
+
+### アップデート
+
+インストールと同じコマンドをもう一度実行します。新しいバージョンがあれば入れ替え、最新なら何もしません。
+
+```sh
+curl -fsSL https://github.com/tetsugo02/footpedal/releases/latest/download/install.sh | sh
+footpedal --version   # 入っているバージョンを確認
+```
+
+### バージョンやインストール先を指定する
+
+```sh
+# 特定のバージョンを入れる (戻したいときも)
+curl -fsSL https://github.com/tetsugo02/footpedal/releases/latest/download/install.sh | FOOTPEDAL_VERSION=v0.1.0 sh
+
+# インストール先を変える
+curl -fsSL https://github.com/tetsugo02/footpedal/releases/latest/download/install.sh | FOOTPEDAL_INSTALL_DIR=/usr/local/bin sh
+```
+
+`FOOTPEDAL_FORCE=1` を付けると、同じバージョンでも入れ直します。
+
+### アンインストール
+
+```sh
+rm ~/.local/bin/footpedal
+rm -rf ~/.local/share/footpedal                    # Linux のみ
+sudo rm /etc/udev/rules.d/70-footpedal.rules       # Linux で udev ルールを入れた場合
+```
+
+## 使い方
+
+```sh
+footpedal                 # GUI を開く
+footpedal --read          # 本体の設定を表示
+footpedal --dump          # 本体の設定をプロファイル JSON で出力
+footpedal --write FILE    # プロファイル JSON を本体に書き込む (読み戻して確認)
+footpedal --version       # バージョンを表示
+```
+
+`footpedal --dump > my.json` で取り出し、編集して `footpedal --write my.json` で戻せます。
+
+日本語フォントは同梱せず、システムのもの (macOS はヒラギノ、Linux は fontconfig で探した CJK フォント) を使います。
+Linux で文字が出ない場合は `fonts-noto-cjk` などを入れてください。
 
 ## プロファイル JSON
 
@@ -75,10 +114,20 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 文字列は US 配列のキーコードとして送られるため、JIS 配列の OS では一部の記号が別の文字になります。
 
+## ソースからビルド
+
+```sh
+cargo install --git https://github.com/tetsugo02/footpedal --locked
+```
+
+Rust 1.85 以降が必要です。Linux では先に `pkg-config libudev-dev libxkbcommon-dev` などを入れてください
+(Debian / Ubuntu の場合)。
+
 ## 開発
 
 ```sh
-cargo test                                                     # 単体テスト + GUI テスト (実機不要)
+cargo run                                                            # GUI
+cargo test                                                           # 単体テスト + GUI テスト (実機不要)
 FOOTPEDAL_SNAPSHOT_DIR=/tmp/snap cargo test snapshots -- --ignored   # 主な画面を PNG に描き出す (GPU が必要)
 ```
 
@@ -91,6 +140,27 @@ FOOTPEDAL_SNAPSHOT_DIR=/tmp/snap cargo test snapshots -- --ignored   # 主な画
 | `src/app.rs` | GUI 本体 |
 | `src/ui_kit.rs` | 配色やキーキャップなどの見た目の部品 |
 | `src/fonts.rs` | 日本語フォントの検出と登録 |
+| `install.sh` | curl 用のインストーラー (リリースにも添付) |
+
+### リリースの手順
+
+1. `Cargo.toml` の `version` を上げてコミットする (`cargo build` で `Cargo.lock` も更新される)
+2. 同じ番号のタグを付けて push する
+
+   ```sh
+   git tag v0.2.0
+   git push origin main v0.2.0
+   ```
+
+3. GitHub Actions の Release ワークフローが macOS (aarch64 / x86_64) と Linux (x86_64 / aarch64) 向けにビルドし、
+   アーカイブ・チェックサム・`install.sh` を添付したリリースを作ります。タグと `Cargo.toml` の版が違うと失敗します。
+
+`main` への push とプルリクエストでは CI ワークフローがテストを実行します。
+
+## ライセンス
+
+[MIT](LICENSE)
 
 プロトコルは [rgerganov/footswitch](https://github.com/rgerganov/footswitch) と
 thekdence/treadle-footswitch の資料を参考にし、実機 (400-MA179_V5.3) で確かめています。
+このプロジェクトは SANWA SUPPLY および PCsensor とは関係ありません。
