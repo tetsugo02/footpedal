@@ -1,0 +1,13 @@
+# SANWA 400-MA179 (PCsensor FootSwitch, USB 3553:b001) を一般ユーザーで設定できるようにする。
+#
+# 入れ方:
+#   sudo cp packaging/linux/70-footpedal.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+# そのあとペダルを挿し直す。
+#
+# uaccess タグでログイン中のユーザーに権限が付く (systemd-logind 環境)。
+
+# hidapi の hidraw バックエンド (既定)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3553", ATTRS{idProduct}=="b001", MODE="0660", TAG+="uaccess"
+# libusb バックエンドでビルドした場合
+SUBSYSTEM=="usb", ATTRS{idVendor}=="3553", ATTRS{idProduct}=="b001", MODE="0660", TAG+="uaccess"
